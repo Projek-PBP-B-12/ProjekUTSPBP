@@ -390,7 +390,7 @@ class SharedPostBrowserTests(StaticLiveServerTestCase):
 
     def test_responsive_grid_uses_tailwind_breakpoints(self):
         with self.open_board() as (page, navigations):
-            for width, columns in [(1440, 3), (900, 2), (390, 1)]:
+            for width, columns in [(1440, 3), (900, 2), (801, 2), (481, 2), (390, 1), (320, 1)]:
                 with self.subTest(width=width):
                     page.set_viewport_size({"width": width, "height": 1000})
                     grid = page.locator(".post-grid")
@@ -401,6 +401,9 @@ class SharedPostBrowserTests(StaticLiveServerTestCase):
                     photo = page.locator('.post-card .food-placeholder').first.bounding_box()
                     self.assertAlmostEqual(photo['height'] / photo['width'], 1 / 2, places=2)
                     expect(page.locator('.post-card .area svg').first).to_be_visible()
+                    expect(page.locator('.post-card .card-map-link')).to_have_count(2)
+                    for link in page.locator('.card-map-link').all():
+                        expect(link).to_be_visible()
                     screenshot_dir = os.getenv("BROWSER_SCREENSHOT_DIR")
                     if screenshot_dir:
                         output = Path(screenshot_dir)
@@ -583,6 +586,45 @@ class SharedPostBrowserTests(StaticLiveServerTestCase):
         page.route("**/leaflet.min.js", lambda route: route.fulfill(body=leaflet, content_type="application/javascript"))
         page.route("**/leaflet.min.css", lambda route: route.fulfill(body="", content_type="text/css"))
 
+    def test_unavailable_photos_fall_back_without_breaking_offer_links(self):
+        photo_url = self.live_server_url + settings.STATIC_URL + "images/landing/food.png"
+        self.offered_food.image_url = photo_url
+        self.offered_food.save(update_fields=["image_url"])
+        with self.open_board(user=self.visitor, mobile=True) as (page, navigations):
+            self.stub_map_provider(page)
+
+            def serve_photo(route):
+                if case == "offline":
+                    route.abort()
+                elif case == "valid":
+                    route.continue_()
+                else:
+                    route.fulfill(status=403 if case == "private" else 404 if case == "missing" else 200,
+                                  content_type="text/html", body="<html>Halaman, bukan foto</html>")
+
+            page.route(photo_url, serve_photo)
+            for case in ("missing", "private", "html", "offline", "valid"):
+                with self.subTest(case=case):
+                    page.goto(self.live_server_url + reverse("sharedpost:detail", args=[self.post.pk]))
+                    detail_photo = page.locator("img.food-photo")
+                    if case == "valid":
+                        page.wait_for_function("document.querySelector('img.food-photo').naturalWidth > 0")
+                        expect(detail_photo).to_be_visible()
+                    else:
+                        expect(detail_photo).to_be_hidden()
+                    page.get_by_role("link", name="Lihat lokasi Susu kedelai di peta", exact=True).click()
+                    fallback = page.locator(".map-popup-photo-placeholder")
+                    if case == "valid":
+                        page.wait_for_function("document.querySelector('.map-popup-image').naturalWidth > 0")
+                        expect(fallback).to_be_hidden()
+                        expect(page.locator(".map-popup-image")).to_be_visible()
+                    else:
+                        expect(page.locator(".map-popup-image")).to_have_count(0)
+                        expect(fallback).to_be_visible()
+                        expect(fallback).to_have_text("Foto tidak tersedia")
+                    expect(page.get_by_role("link", name="Lihat penawaran Susu kedelai", exact=True)).to_be_visible()
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+
     def test_detail_location_opens_the_selected_offer_on_map(self):
         with self.open_board(user=self.visitor) as (page, navigations):
             self.stub_map_provider(page)
@@ -602,6 +644,21 @@ class SharedPostBrowserTests(StaticLiveServerTestCase):
             expect(page.locator(".map-popup-title")).to_have_text("Susu kedelai")
             expect(page.locator("#map-search-hint")).to_contain_text("Menampilkan area penawaran Susu kedelai")
             self.assertEqual(page.evaluate("window.mapTest.views.at(-1)"), {"point": [-6.36, 106.83], "zoom": 16})
+
+            # Kartu sendiri maupun milik donor membuka pin yang sesuai setelah filter HTMX.
+            for name in ["Susu kedelai", "Apel merah"]:
+                page.goto(self.live_server_url + reverse("sharedpost:list"))
+                page.set_viewport_size({"width": 390, "height": 900})
+                page.get_by_role("searchbox", name="Cari makanan atau lokasi").fill(name)
+                expect(page.locator(".post-card")).to_have_count(1)
+                link = page.get_by_role("link", name=f"Lihat lokasi {name} di peta", exact=True)
+                target = link.get_attribute("href")
+                link.focus()
+                expect(link).to_be_focused()
+                link.press("Enter")
+                expect(page).to_have_url(self.live_server_url + target)
+                expect(page.locator(".map-pin-selected")).to_have_count(1)
+                expect(page.locator(".map-popup-title")).to_have_text(name)
 
     def test_overlapping_map_offers_remain_accessible_in_one_scrollable_popup(self):
         # Distinct private points can round to the same public point, too.
