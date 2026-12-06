@@ -6,7 +6,7 @@
 | GET | `/api/notifications/{id}/` | Detail notifikasi sendiri |
 | POST | `/api/notifications/{id}/read/` | Tandai dibaca |
 | GET | `/api/notifications/unread-count/` | Jumlah notifikasi belum dibaca |
-| POST | `/api/notifications/refresh/` | Buat pengingat H-7/H-3/H-1 milik sendiri tanpa duplikasi |
+| POST | `/api/notifications/refresh/` | Buat pengingat H-7/H-3/H-1/Hari H milik sendiri tanpa duplikasi |
 
 Wajib login melalui session website atau header `Authorization: Token ...`.
 Session tetap memerlukan CSRF untuk POST. Action POST menerima body kosong.
