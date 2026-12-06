@@ -17,7 +17,7 @@ from FoodItem.models import FoodItem
 from .models import Notification
 
 
-REMINDER_DAYS = (7, 3, 1)
+REMINDER_DAYS = (7, 3, 1, 0)  # 0 = Hari H (kedaluwarsa hari ini)
 ACTIVE_FOOD_STATUSES = ("STORED", "OFFERED")
 
 
@@ -60,8 +60,28 @@ def mark_notification_read(request, pk):
     })
 
 
+def reminder_title(days, food_name):
+    """Judul pengingat: "Pengingat H-3: Susu" atau "Pengingat Hari H: Susu"."""
+    stage = "Hari H" if days == 0 else f"H-{days}"
+    return f"Pengingat {stage}: {food_name}"
+
+
+def reminder_message(days, food):
+    """Isi pengingat; Hari H memakai kalimat "hari ini", bukan "0 hari lagi"."""
+    expiry = f"{food.expiration_date:%d/%m/%Y}"
+    if days == 0:
+        return (
+            f"{food.name} diperkirakan kedaluwarsa hari ini, pada {expiry}. "
+            "Segera konsumsi atau bagikan makanan ini jika masih layak."
+        )
+    return (
+        f"{food.name} diperkirakan kedaluwarsa {days} hari lagi, pada {expiry}. "
+        "Periksa kondisi makanan dan tentukan langkah berikutnya."
+    )
+
+
 def generate_food_reminders(dry_run=False, recipient=None, food_item=None):
-    """Cari makanan aktif pada H-7, H-3, dan H-1; buat pesan jika belum ada."""
+    """Cari makanan aktif pada H-7, H-3, H-1, dan Hari H; buat pesan jika belum ada."""
     today = timezone.localdate()
     result = {"checked": 0, "created": 0}
 
@@ -87,12 +107,8 @@ def generate_food_reminders(dry_run=False, recipient=None, food_item=None):
                 reminder_days=days,
                 expiry_date=food.expiration_date,
                 defaults={
-                    "title": f"Pengingat H-{days}: {food.name}",
-                    "message": (
-                        f"{food.name} diperkirakan kedaluwarsa {days} hari lagi, "
-                        f"pada {food.expiration_date:%d/%m/%Y}. "
-                        "Periksa kondisi makanan dan tentukan langkah berikutnya."
-                    ),
+                    "title": reminder_title(days, food.name),
+                    "message": reminder_message(days, food),
                     "email_status": Notification.EmailStatus.PENDING,
                 },
             )
@@ -131,7 +147,7 @@ def send_reminder_email(notification_id):
     if not notification.recipient.is_active:
         error = "Akun penerima sudah tidak aktif."
     elif notification.reminder_days not in REMINDER_DAYS:
-        error = "Notifikasi ini bukan pengingat H-7, H-3, atau H-1."
+        error = "Notifikasi ini bukan pengingat H-7, H-3, H-1, atau Hari H."
     elif food is None:
         error = "Makanan sudah dihapus."
     elif food.status not in ACTIVE_FOOD_STATUSES:

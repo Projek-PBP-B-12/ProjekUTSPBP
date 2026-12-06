@@ -48,15 +48,40 @@ class FoodReminderTests(TestCase):
         )
 
 
-    def test_only_h7_h3_h1_are_generated(self):
+    def test_only_h7_h3_h1_and_hari_h_are_generated(self):
         for days in (7, 3, 1, 2, 0, -1):
             self.make_food(days=days)
         result = generate_food_reminders()
-        self.assertEqual(result, {"checked": 3, "created": 3})
+        self.assertEqual(result, {"checked": 4, "created": 4})
         self.assertSetEqual(
             set(Notification.objects.values_list("reminder_days", flat=True)),
-            {7, 3, 1},
+            {7, 3, 1, 0},
         )
+
+    def test_hari_h_uses_today_wording_instead_of_zero_days(self):
+        food = self.make_food(days=0)
+        generate_food_reminders()
+        notification = Notification.objects.get()
+        self.assertEqual(notification.reminder_days, 0)
+        self.assertEqual(notification.title, f"Pengingat Hari H: {food.name}")
+        self.assertIn("kedaluwarsa hari ini", notification.message)
+        self.assertNotIn("0 hari lagi", notification.message)
+
+    def test_hari_h_email_is_sent_on_expiry_day(self):
+        self.make_food(days=0)
+        generate_food_reminders()
+        self.assertEqual(send_pending_reminder_emails()["sent"], 1)
+        self.assertIn("Hari H", mail.outbox[0].subject)
+        self.assertEqual(
+            Notification.objects.get().email_status, Notification.EmailStatus.SENT,
+        )
+
+    def test_page_shows_hari_h_label(self):
+        self.make_food(days=0)
+        generate_food_reminders()
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("notification:show_notification"))
+        self.assertContains(response, "· Hari H")
 
     def test_repeat_run_does_not_duplicate(self):
         self.make_food()
