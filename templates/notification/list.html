@@ -47,7 +47,7 @@
                                     <span class="notif-card-category">
                                         <span class="notif-card-dot" aria-hidden="true"></span>
                                         Pengingat makanan
-                                        {% if notification.reminder_days %}
+                                        {% if notification.reminder_days is not None %}
                                             · {{ notification.get_reminder_days_display }}
                                         {% endif %}
                                     </span>
