@@ -139,19 +139,19 @@ class NotificationIntegrationTests(TestCase):
         csrf_client.force_login(self.owner)
         self.assertEqual(csrf_client.post(url).status_code, 403)
 
-    def test_generate_only_h7_h3_h1_active_food_for_active_owners(self):
-        for days in (7, 3, 1):
+    def test_generate_only_h7_h3_h1_hari_h_active_food_for_active_owners(self):
+        for days in (7, 3, 1, 0):
             self.food(days, name=f"Pengingat {days}")
         self.food(3, name="Ditawarkan", status="OFFERED")
-        for days in (0, 2, 4, 8):
+        for days in (2, 4, 8, -1):
             self.food(days)
         self.food(3, status="CONSUMED")
         self.other.is_active = False
         self.other.save(update_fields=["is_active"])
         self.food(3, owner=self.other)
         result = generate_food_reminders()
-        self.assertEqual(result, {"checked": 4, "created": 4})
-        self.assertEqual(set(Notification.objects.values_list("reminder_days", flat=True)), {1, 3, 7})
+        self.assertEqual(result, {"checked": 5, "created": 5})
+        self.assertEqual(set(Notification.objects.values_list("reminder_days", flat=True)), {0, 1, 3, 7})
 
     def test_generator_deduplicates_same_food_stage_and_expiry_date(self):
         self.food()
