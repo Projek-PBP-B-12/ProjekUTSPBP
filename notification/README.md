@@ -1,6 +1,6 @@
 ## Alur Implementasi Modul Notification
 
-Modul Notification memberikan pengingat makanan pada **H-7, H-3, dan H-1** sebelum tanggal kedaluwarsa. Pengingat terhubung dengan akun pemilik makanan dan dapat ditampilkan di website serta dikirim melalui email. Perhitungan hari mengikuti zona waktu **Asia/Jakarta**.
+Modul Notification memberikan pengingat makanan pada **H-7, H-3, H-1, dan Hari H** (hari kedaluwarsa). Pengingat terhubung dengan akun pemilik makanan dan dapat ditampilkan di website serta dikirim melalui email. Perhitungan hari mengikuti zona waktu **Asia/Jakarta**.
 
 ### 1. Struktur modul (MVT)
 
@@ -31,7 +31,7 @@ Modul Notification memberikan pengingat makanan pada **H-7, H-3, dan H-1** sebel
 1. Pengguna login, mengisi form makanan, lalu menyimpannya.
 2. Setelah form valid dan FoodItem tersimpan, view memanggil `generate_food_reminders()` untuk makanan dan pemilik tersebut.
 3. Sistem memeriksa status makanan serta selisih tanggal kedaluwarsa dengan tanggal hari ini.
-4. Jika tepat H-7, H-3, atau H-1, sistem membuat notifikasi yang belum ada dengan `is_read=False` dan `email_status=PENDING`.
+4. Jika tepat H-7, H-3, H-1, atau Hari H, sistem membuat notifikasi yang belum ada dengan `is_read=False` dan `email_status=PENDING`.
 5. View memanggil `send_pending_reminder_emails(food_item=fooditem)` untuk memproses email makanan tersebut.
 6. Pengguna diarahkan kembali ke halaman Makananku.
 

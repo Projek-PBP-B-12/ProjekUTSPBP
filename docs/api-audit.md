@@ -33,7 +33,7 @@ pengujian lokal integrasi; deployment PWS dan integrasi Flutter belum diuji.
 | Hapus makanan | Penawaran ikut dihapus; riwayat notifikasi tetap ada dengan food_item null |
 | Lokasi | Koordinat divalidasi; lokasi yang pernah dipakai penawaran tidak bisa diedit; lokasi direferensikan tidak bisa dihapus |
 | Peta | Hanya penawaran tersedia; lokasi dan makanan harus satu pemilik; koordinat publik dibulatkan; jarak dari lokasi bawaan sendiri |
-| Notifikasi | Pengingat H-7/H-3/H-1 hanya milik sendiri dan tidak ganda; membuka daftar menghasilkan pengingat sebagaimana web |
+| Notifikasi | Pengingat H-7/H-3/H-1/Hari H hanya milik sendiri dan tidak ganda; membuka daftar menghasilkan pengingat sebagaimana web |
 | Email pengingat | Menggunakan callback _schedule_food_reminders yang sama setelah transaksi sukses |
 | Pembatasan tulis | Web/API berbagi penghitung kuota SharedPost; semua metode tulis API diperiksa |
 | CSRF/cache | Sesi web tetap memerlukan CSRF untuk perubahan; respons API pribadi tidak boleh disimpan cache |

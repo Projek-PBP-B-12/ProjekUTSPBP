@@ -5,7 +5,7 @@ from notification.views import generate_food_reminders, send_pending_reminder_em
 
 
 class Command(BaseCommand):
-    help = "Buat dan proses pengingat makanan H-7, H-3, dan H-1. Jalankan setiap hari."
+    help = "Buat dan proses pengingat makanan H-7, H-3, H-1, dan Hari H. Jalankan setiap hari."
 
     def add_arguments(self, parser):
         parser.add_argument(

@@ -60,7 +60,7 @@ Buka [aplikasi lokal](http://127.0.0.1:8000/), daftar akun, lalu login. Akun adm
 | FoodItem | Inventori pribadi: nama, kategori, tanggal beli/kedaluwarsa, URL foto, dan status makanan. | Menjadi sumber data makanan untuk SharedPost dan pengingat Notification. |
 | SharedPost | Penawaran makanan: makanan, lokasi pengambilan, petunjuk, dan status aktif. | Menghubungkan FoodItem dengan Location; mengubah status makanan saat publikasi, penghapusan, atau penyelesaian penawaran. |
 | Location | Lokasi tersimpan milik pengguna, koordinat, geocoding Nominatim, serta peta Leaflet/OpenStreetMap. | Dipilih secara eksplisit untuk penawaran. Lokasi bawaan profil menentukan pusat peta dan acuan jarak/radius. |
-| Notification | Riwayat pengingat H-7, H-3, H-1, status baca, dan hasil pemrosesan email. | Pengingat mengacu pada pemilik, makanan, dan tanggal kedaluwarsa. |
+| Notification | Riwayat pengingat H-7, H-3, H-1, Hari H, status baca, dan hasil pemrosesan email. | Pengingat mengacu pada pemilik, makanan, dan tanggal kedaluwarsa. |
 
 Data pribadi dikelola berdasarkan pengguna yang sedang login. Kontrol kepemilikan diperiksa di server, termasuk jika permintaan dikirim langsung tanpa memakai tombol antarmuka.
 
@@ -131,7 +131,7 @@ Nominatim digunakan untuk mencari area di Indonesia. Hasil pencarian disimpan me
 
 ## 6. Pengingat dan pengiriman email
 
-Pengingat dibuat untuk makanan `STORED` atau `OFFERED` milik akun aktif ketika sisa hari tepat **7, 3, atau 1 hari**. Penyimpanan makanan menjadwalkan pemrosesan pengingat makanan tersebut setelah transaksi berhasil. Membuka halaman Notifikasi dapat membuat pengingat yang memenuhi syarat, tetapi tidak menjalankan pengiriman email.
+Pengingat dibuat untuk makanan `STORED` atau `OFFERED` milik akun aktif ketika sisa hari tepat **7, 3, atau 1 hari**, atau pada **Hari H** (sisa 0 hari). Penyimpanan makanan menjadwalkan pemrosesan pengingat makanan tersebut setelah transaksi berhasil. Membuka halaman Notifikasi dapat membuat pengingat yang memenuhi syarat, tetapi tidak menjalankan pengiriman email.
 
 Untuk memeriksa jumlah makanan yang memenuhi syarat tanpa mengubah database atau mengirim email:
 
@@ -237,7 +237,7 @@ Kepercayaan header reverse proxy, redirect HTTPS, dan HSTS perlu disesuaikan den
 | Makanan tidak tersedia saat membuat penawaran | Pastikan milik akun, berstatus `STORED`, belum lewat kedaluwarsa, dan tidak punya penawaran aktif. |
 | Lokasi tidak dapat dihapus | Periksa penawaran aktif atau riwayat penawaran yang masih mereferensikannya. |
 | HTTP 429 saat mengubah penawaran | Tunggu sesuai `Retry-After`. Batas bawaan gabungan aksi SharedPost adalah 20 percobaan POST per akun dalam 60 detik; membaca daftar tetap tersedia. |
-| Notifikasi ada tetapi email tidak masuk | Periksa SMTP, alamat email profil, tahap H-7/H-3/H-1, status hasil pengiriman, dan scheduler harian. Backend console tidak mengirim ke inbox. |
+| Notifikasi ada tetapi email tidak masuk | Periksa SMTP, alamat email profil, tahap H-7/H-3/H-1/Hari H, status hasil pengiriman, dan scheduler harian. Backend console tidak mengirim ke inbox. |
 
 ## 10. Dokumentasi penggunaan AI
 

@@ -62,7 +62,7 @@ memerlukan konfigurasi CORS tersendiri sesuai origin frontend; belum ditambahkan
 | Notifikasi | GET | `/api/notifications/{id}/` | Detail pengingat sendiri |
 | Notifikasi | POST | `/api/notifications/{id}/read/` | Tandai sudah dibaca |
 | Notifikasi | GET | `/api/notifications/unread-count/` | Jumlah belum dibaca |
-| Notifikasi | POST | `/api/notifications/refresh/` | Buat pengingat H-7/H-3/H-1 milik sendiri |
+| Notifikasi | POST | `/api/notifications/refresh/` | Buat pengingat H-7/H-3/H-1/Hari H milik sendiri |
 
 Daftar koleksi memakai pagination DRF:
 
