@@ -37,6 +37,7 @@ class Notification(models.Model):
             (7, "H-7"),
             (3, "H-3"),
             (1, "H-1"),
+            (0, "Hari H"),
         ],
         null=True,
         blank=True,
