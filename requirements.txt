@@ -11,3 +11,4 @@ requests
 sqlparse
 urllib3
 whitenoise
+django-cors-headers
